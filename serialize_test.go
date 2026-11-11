@@ -1,7 +1,7 @@
 package phpserialize_test
 
 import (
-	"github.com/elliotchance/phpserialize"
+	"github.com/cameront/phpserialize"
 	"reflect"
 	"testing"
 )
@@ -237,5 +237,23 @@ func TestMarshalEscape(t *testing.T) {
 				t.Errorf("Expected:\n  %#+v\nGot:\n  %#+v", test.Serialized, result)
 			}
 		})
+	}
+}
+
+func TestMarshalSkipEscape(t *testing.T) {
+	input := "it's time"
+	options := phpserialize.DefaultMarshalOptions()
+
+	escapeResult := string(phpserialize.MarshalString(input, options))
+	escapeExpected := `s:10:"it\'s time";`
+	if escapeResult != escapeExpected {
+		t.Errorf("Expected:\n  %s\nGot:\n  %s", escapeExpected, escapeResult)
+	}
+
+	options.EscapeSingleQuote = false
+	noEscapeResult := string(phpserialize.MarshalString(input, options))
+	noEscapeExpected := `s:9:"it's time";`
+	if noEscapeResult != noEscapeExpected {
+		t.Errorf("Expected:\n  %s\nGot:\n  %s", noEscapeExpected, noEscapeResult)
 	}
 }

@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/elliotchance/phpserialize"
+	"github.com/cameront/phpserialize"
 )
 
 func main() {

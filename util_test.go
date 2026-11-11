@@ -1,7 +1,7 @@
 package phpserialize_test
 
 import (
-	"github.com/elliotchance/phpserialize"
+	"github.com/cameront/phpserialize"
 	"reflect"
 	"testing"
 )

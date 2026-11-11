@@ -215,6 +215,12 @@ func Marshal(input interface{}, options *MarshalOptions) ([]byte, error) {
 		return MarshalBytes(bytesToEncode), nil
 	}
 
+	// OrderedArray is a slice, but it is written as an array with its own
+	// keys, in order.
+	if ordered, ok := input.(OrderedArray); ok {
+		return marshalOrderedArray(ordered, options)
+	}
+
 	// Nil is another special case because it is typeless and must be
 	// handled before trying to determine the type.
 	if input == nil {

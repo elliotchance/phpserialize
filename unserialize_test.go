@@ -461,11 +461,18 @@ var inputBoolFalse = []byte("b:0;")
 var inputBoolTrue = []byte("b:1;")
 
 func TestUnmarshalWithNull(t *testing.T) {
-	result := interface{}(nil)
+	var result interface{} = "previous value"
 	err := phpserialize.Unmarshal(inputNull, &result)
+	expectErrorToNotHaveOccurred(t, err)
+	if result != nil {
+		t.Errorf("expected nil, got %#v", result)
+	}
+}
 
-	if err == nil {
-		t.Errorf("expected error")
+func TestUnmarshalIntoNonEmptyInterface(t *testing.T) {
+	var result error
+	if err := phpserialize.Unmarshal(inputNull, &result); err == nil {
+		t.Error("expected error")
 	}
 }
 
@@ -756,5 +763,45 @@ func TestUnmarshalEscape(t *testing.T) {
 				t.Errorf("Expected:\n  %#+v\nGot:\n  %#+v", test.Unserialized, result)
 			}
 		})
+	}
+}
+
+func TestUnmarshalIntoEmptyInterface(t *testing.T) {
+	tests := []struct {
+		input string
+		want  interface{}
+	}{
+		{"i:42;", int64(42)},
+		{"b:1;", true},
+		{"d:3.5;", 3.5},
+		{`s:3:"abc";`, "abc"},
+		{`a:2:{i:0;s:3:"abc";i:1;N;}`, []interface{}{"abc", nil}},
+		{`a:1:{s:3:"key";i:42;}`, map[interface{}]interface{}{"key": int64(42)}},
+		{`O:8:"stdClass":1:{s:3:"key";i:42;}`, map[interface{}]interface{}{"key": int64(42)}},
+	}
+	for _, tt := range tests {
+		var got interface{}
+		if err := phpserialize.Unmarshal([]byte(tt.input), &got); err != nil {
+			t.Errorf("%s: %v", tt.input, err)
+		} else if !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("%s: got %#v, want %#v", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestUnmarshalIntoEmptyInterfaceError(t *testing.T) {
+	var got interface{} = "previous value"
+	if err := phpserialize.Unmarshal([]byte("invalid"), &got); err == nil {
+		t.Error("expected a decoding error")
+	}
+	if got != "previous value" {
+		t.Errorf("unexpected change on error: %#v", got)
+	}
+}
+
+func TestUnmarshalIntoNilInterfacePointer(t *testing.T) {
+	var dest *interface{}
+	if err := phpserialize.Unmarshal(inputBoolTrue, dest); err == nil {
+		t.Error("expected error")
 	}
 }

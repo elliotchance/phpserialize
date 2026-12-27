@@ -123,6 +123,15 @@ func UnmarshalObject(data []byte, v reflect.Value) error {
 }
 
 func Unmarshal(data []byte, v interface{}) error {
+	if dest, ok := v.(*interface{}); ok && dest != nil {
+		decoded, _, err := consumeNext(data, 0)
+		if err != nil {
+			return err
+		}
+		*dest = decoded
+		return nil
+	}
+
 	value := reflect.ValueOf(v).Elem()
 
 	switch value.Kind() {

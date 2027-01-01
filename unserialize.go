@@ -33,10 +33,6 @@ func DecodePHPString(data []byte) string {
 					buffer.WriteByte(byte(b))
 					i += 3
 
-				case 'n':
-					buffer.WriteByte('\n')
-					i++
-
 				case '\'':
 					buffer.WriteByte(data[i+1])
 					i++

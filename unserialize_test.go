@@ -744,6 +744,9 @@ var escapeTests = map[string]struct {
 	"NewLine": {
 		"foo\nbar", "s:7:\"foo\nbar\";",
 	},
+	"LiteralBackslashN": {
+		`foo\nbar`, `s:8:"foo\nbar";`,
+	},
 	"HorizontalTab": {
 		"foo\tbar", "s:7:\"foo\tbar\";",
 	},
